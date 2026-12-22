@@ -28,8 +28,17 @@ function loadProgress() {
 
 const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbwThFo0Gb9X6eugk0895R0X7OyqtU0DxD0iZ1CbycQbsWZgKT6sg-hSqdSwRp6qp91TFw/exec";
 
+async function hashPassword(userId, password) {
+  const normalized = `${userId.trim().toLowerCase()}:${password}`;
+  const bytes = new TextEncoder().encode(normalized);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 function loadSyncConfig() {
-  const defaults = { url: DEFAULT_SYNC_URL, password: "", userId: "", lastSyncedAt: null };
+  const defaults = { url: DEFAULT_SYNC_URL, passHash: "", userId: "", lastSyncedAt: null };
   try {
     const raw = localStorage.getItem(SYNC_KEY);
     return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
@@ -73,7 +82,7 @@ export default function App() {
   const [syncConfig, setSyncConfig] = useState(loadSyncConfig);
   const [showSyncModal, setShowSyncModal] = useState(false);
   const [draftUrl, setDraftUrl] = useState(syncConfig.url);
-  const [draftPassword, setDraftPassword] = useState(syncConfig.password);
+  const [draftPassword, setDraftPassword] = useState("");
   const [draftUserId, setDraftUserId] = useState(syncConfig.userId || "");
   const [syncStatus, setSyncStatus] = useState("idle"); // "idle" | "syncing" | "ok" | "error"
   const [syncMessage, setSyncMessage] = useState("");
@@ -103,7 +112,7 @@ export default function App() {
   }, [syncConfig]);
 
   const pushToSheet = useCallback(async (nextProgress, sessionEntry = null, cfg = syncConfig) => {
-    if (!cfg.url || !cfg.userId || !cfg.password) return;
+    if (!cfg.url || !cfg.userId || !cfg.passHash) return;
     setSyncStatus("syncing");
     setSyncMessage("");
     try {
@@ -111,8 +120,9 @@ export default function App() {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
+          action: "push",
           userId: cfg.userId,
-          password: cfg.password,
+          passHash: cfg.passHash,
           progress: nextProgress,
           session: sessionEntry,
         }),
@@ -130,13 +140,19 @@ export default function App() {
   }, [syncConfig]);
 
   const pullFromSheet = useCallback(async (cfg = syncConfig) => {
-    if (!cfg.url || !cfg.userId || !cfg.password) return;
+    if (!cfg.url || !cfg.userId || !cfg.passHash) return;
     setSyncStatus("syncing");
     setSyncMessage("");
     try {
-      const sep = cfg.url.includes("?") ? "&" : "?";
-      const url = `${cfg.url}${sep}userId=${encodeURIComponent(cfg.userId)}&password=${encodeURIComponent(cfg.password)}`;
-      const res = await fetch(url);
+      const res = await fetch(cfg.url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "pull",
+          userId: cfg.userId,
+          passHash: cfg.passHash,
+        }),
+      });
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || "Failed to load from sheet");
       if (data.progress) {
@@ -157,7 +173,7 @@ export default function App() {
   }, [syncConfig, progress, pushToSheet]);
 
   useEffect(() => {
-    if (!hasPulledOnMount.current && syncConfig.url && syncConfig.userId && syncConfig.password) {
+    if (!hasPulledOnMount.current && syncConfig.url && syncConfig.userId && syncConfig.passHash) {
       hasPulledOnMount.current = true;
       pullFromSheet(syncConfig);
     }
@@ -272,7 +288,7 @@ export default function App() {
           ...prev,
           sessions: [sessionEntry, ...(prev.sessions || [])].slice(0, 50),
         };
-        if (syncConfig.url && syncConfig.userId && syncConfig.password) {
+        if (syncConfig.url && syncConfig.userId && syncConfig.passHash) {
           pushToSheet(nextProgress, sessionEntry);
         }
         return nextProgress;
@@ -309,26 +325,36 @@ export default function App() {
 
   const resetProgress = () => {
     setProgress(DEFAULT_PROGRESS);
-    if (syncConfig.url && syncConfig.userId && syncConfig.password) {
+    if (syncConfig.url && syncConfig.userId && syncConfig.passHash) {
       pushToSheet(DEFAULT_PROGRESS);
     }
   };
 
   const handleSaveSync = async () => {
     const cleanUser = draftUserId.trim();
-    const cleanPass = draftPassword;
-    if (!cleanUser || !cleanPass) {
+    if (!cleanUser) {
       setSyncStatus("error");
-      setSyncMessage("Enter both a username and password");
+      setSyncMessage("Enter a username");
+      return;
+    }
+    const nextHash = draftPassword
+      ? await hashPassword(cleanUser, draftPassword)
+      : cleanUser === syncConfig.userId
+        ? syncConfig.passHash
+        : "";
+    if (!nextHash) {
+      setSyncStatus("error");
+      setSyncMessage("Enter a password");
       return;
     }
     const nextCfg = {
       ...syncConfig,
       url: draftUrl.trim() || DEFAULT_SYNC_URL,
-      password: cleanPass,
+      passHash: nextHash,
       userId: cleanUser,
     };
     setSyncConfig(nextCfg);
+    setDraftPassword("");
     await pullFromSheet(nextCfg);
   };
 
@@ -884,14 +910,14 @@ export default function App() {
               aria-label="Sync and History"
               onClick={() => {
                 setDraftUrl(syncConfig.url);
-                setDraftPassword(syncConfig.password);
+                setDraftPassword("");
                 setDraftUserId(syncConfig.userId || "");
                 setSyncMessage("");
                 setShowSyncModal(true);
               }}
               style={{
-                borderColor: syncConfig.url && syncConfig.userId && syncConfig.password ? "var(--accent)" : "var(--border)",
-                color: syncConfig.url && syncConfig.userId && syncConfig.password ? "var(--accent-text)" : "var(--text-muted)",
+                borderColor: syncConfig.url && syncConfig.userId && syncConfig.passHash ? "var(--accent)" : "var(--border)",
+                color: syncConfig.url && syncConfig.userId && syncConfig.passHash ? "var(--accent-text)" : "var(--text-muted)",
               }}
             >
               ⇄
@@ -1008,7 +1034,7 @@ export default function App() {
               >
                 {syncStatus === "syncing" ? "Syncing..." : "Sign In & Sync"}
               </button>
-              {syncConfig.url && syncConfig.userId && syncConfig.password && (
+              {syncConfig.url && syncConfig.userId && syncConfig.passHash && (
                 <button
                   className="btn-secondary"
                   style={{ minHeight: 38, padding: "0 14px", fontSize: 13 }}
