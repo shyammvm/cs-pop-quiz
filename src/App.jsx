@@ -447,7 +447,7 @@ export default function App() {
                 </p>
               </div>
               <div className="pill-row">
-                {["ALL", "easy", "medium"].map((d) => (
+                {["ALL", "easy", "medium", "hard"].map((d) => (
                   <button
                     key={d}
                     onClick={() => setDifficultyFilter(d)}
@@ -619,7 +619,7 @@ export default function App() {
             <span className="level-badge" style={{ textTransform: "capitalize" }}>{q.difficulty}</span>
           </div>
 
-          <h2 style={{ fontSize: 18, fontWeight: 600, lineHeight: 1.5, margin: "0 0 18px" }}>
+          <h2 style={{ fontSize: 18, fontWeight: 600, lineHeight: 1.5, margin: "0 0 18px", whiteSpace: "pre-wrap" }}>
             {q.prompt}
           </h2>
 
