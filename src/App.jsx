@@ -29,12 +29,16 @@ function loadProgress() {
 const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbwThFo0Gb9X6eugk0895R0X7OyqtU0DxD0iZ1CbycQbsWZgKT6sg-hSqdSwRp6qp91TFw/exec";
 
 function loadSyncConfig() {
+  const defaults = { url: DEFAULT_SYNC_URL, token: "", userId: "", lastSyncedAt: null };
   try {
+    const params = new URLSearchParams(window.location.search);
     const raw = localStorage.getItem(SYNC_KEY);
-    if (!raw) return { url: DEFAULT_SYNC_URL, token: "", userId: "default", lastSyncedAt: null };
-    return { url: DEFAULT_SYNC_URL, token: "", userId: "default", lastSyncedAt: null, ...JSON.parse(raw) };
+    const saved = raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+    if (params.get("token")) saved.token = params.get("token");
+    if (params.get("user")) saved.userId = params.get("user");
+    return saved;
   } catch {
-    return { url: DEFAULT_SYNC_URL, token: "", userId: "default", lastSyncedAt: null };
+    return defaults;
   }
 }
 
@@ -153,7 +157,7 @@ export default function App() {
   }, [syncConfig]);
 
   useEffect(() => {
-    if (!hasPulledOnMount.current && syncConfig.url) {
+    if (!hasPulledOnMount.current && syncConfig.url && syncConfig.userId) {
       hasPulledOnMount.current = true;
       pullFromSheet(syncConfig);
     }
@@ -268,7 +272,7 @@ export default function App() {
           ...prev,
           sessions: [sessionEntry, ...(prev.sessions || [])].slice(0, 50),
         };
-        if (syncConfig.url) {
+        if (syncConfig.url && syncConfig.userId) {
           pushToSheet(nextProgress, sessionEntry);
         }
         return nextProgress;
@@ -305,24 +309,25 @@ export default function App() {
 
   const resetProgress = () => {
     setProgress(DEFAULT_PROGRESS);
-    if (syncConfig.url) {
+    if (syncConfig.url && syncConfig.userId) {
       pushToSheet(DEFAULT_PROGRESS);
     }
   };
 
   const handleSaveSync = async () => {
+    const cleanUser = draftUserId.trim();
     const nextCfg = {
       ...syncConfig,
-      url: draftUrl.trim(),
+      url: draftUrl.trim() || DEFAULT_SYNC_URL,
       token: draftToken.trim(),
-      userId: draftUserId.trim() || "default",
+      userId: cleanUser,
     };
     setSyncConfig(nextCfg);
-    if (nextCfg.url) {
+    if (nextCfg.url && cleanUser) {
       await pullFromSheet(nextCfg);
     } else {
       setSyncStatus("idle");
-      setSyncMessage("Sync disconnected");
+      setSyncMessage("Enter your name to enable cloud sync");
     }
   };
 
@@ -884,8 +889,8 @@ export default function App() {
                 setShowSyncModal(true);
               }}
               style={{
-                borderColor: syncConfig.url ? "var(--accent)" : "var(--border)",
-                color: syncConfig.url ? "var(--accent-text)" : "var(--text-muted)",
+                borderColor: syncConfig.url && syncConfig.userId ? "var(--accent)" : "var(--border)",
+                color: syncConfig.url && syncConfig.userId ? "var(--accent-text)" : "var(--text-muted)",
               }}
             >
               ⇄
@@ -959,7 +964,7 @@ export default function App() {
               </button>
             </div>
 
-            <label className="field-label">Profile / Username</label>
+            <label className="field-label">Your Name (to sync progress across devices)</label>
             <input
               type="text"
               className="field-input"
@@ -968,23 +973,30 @@ export default function App() {
               onChange={(e) => setDraftUserId(e.target.value)}
             />
 
-            <label className="field-label">Apps Script Web App URL</label>
-            <input
-              type="url"
-              className="field-input"
-              placeholder="https://script.google.com/macros/s/.../exec"
-              value={draftUrl}
-              onChange={(e) => setDraftUrl(e.target.value)}
-            />
+            <details style={{ marginBottom: 12 }}>
+              <summary style={{ fontSize: 12, color: "var(--text-soft)", cursor: "pointer", userSelect: "none" }}>
+                Advanced (custom Sheet URL / passcode)
+              </summary>
+              <div style={{ paddingTop: 10 }}>
+                <label className="field-label">Apps Script Web App URL</label>
+                <input
+                  type="url"
+                  className="field-input"
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  value={draftUrl}
+                  onChange={(e) => setDraftUrl(e.target.value)}
+                />
 
-            <label className="field-label">Secret Passcode (matches SECRET_TOKEN)</label>
-            <input
-              type="password"
-              className="field-input"
-              placeholder="Optional passcode"
-              value={draftToken}
-              onChange={(e) => setDraftToken(e.target.value)}
-            />
+                <label className="field-label">Passcode (optional)</label>
+                <input
+                  type="password"
+                  className="field-input"
+                  placeholder="Leave blank if none"
+                  value={draftToken}
+                  onChange={(e) => setDraftToken(e.target.value)}
+                />
+              </div>
+            </details>
 
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
               <button
@@ -993,9 +1005,9 @@ export default function App() {
                 disabled={syncStatus === "syncing"}
                 onClick={handleSaveSync}
               >
-                {syncStatus === "syncing" ? "Syncing..." : "Save & Pull"}
+                {syncStatus === "syncing" ? "Syncing..." : "Save & Sync"}
               </button>
-              {syncConfig.url && (
+              {syncConfig.url && syncConfig.userId && (
                 <button
                   className="btn-secondary"
                   style={{ minHeight: 38, padding: "0 14px", fontSize: 13 }}
