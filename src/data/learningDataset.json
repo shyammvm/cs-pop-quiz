@@ -1,0 +1,1681 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Python for Data Engineering",
+  "language": "en",
+  "purpose": "App-ready syllabus, concept reference and starter question bank for Python/Data Engineering preparation.",
+  "content_notes": [
+    "The syllabus and concept summaries cover every topic listed in the supplied outline.",
+    "The included question bank is a curated starter set (57 questions) toward the 350-question target.",
+    "Technical details can vary by Python, library and Snowflake versions."
+  ],
+  "learning_plan": {
+    "recommended_question_target": 350,
+    "rounds": [
+      {
+        "id": "familiarity",
+        "name": "Familiarity",
+        "target_questions": 150,
+        "focus": ["definitions", "syntax", "fundamentals", "basic code output"]
+      },
+      {
+        "id": "application",
+        "name": "Application",
+        "target_questions": 120,
+        "focus": ["code tracing", "debugging", "practical use", "combined concepts"]
+      },
+      {
+        "id": "interview_readiness",
+        "name": "Interview readiness",
+        "target_questions": 80,
+        "focus": ["edge cases", "optimization", "trade-offs", "Data Engineer scenarios"]
+      }
+    ],
+    "recommended_daily_pace": 15,
+    "suggested_quiz_size": 10
+  },
+  "sections": [
+    {
+      "id": "python_basics_l1",
+      "name": "Python Basics",
+      "level": "L1",
+      "question_target": 60
+    },
+    {
+      "id": "dsa_l1",
+      "name": "Data Structures & Algorithms",
+      "level": "L1",
+      "question_target": 50
+    },
+    {
+      "id": "other_r1",
+      "name": "Other Python Topics",
+      "level": "R1",
+      "question_target": 35
+    },
+    {
+      "id": "oop_l2",
+      "name": "Object-Oriented Programming",
+      "level": "L2",
+      "question_target": 55
+    },
+    {
+      "id": "packages_l3",
+      "name": "Common Packages & Other Topics",
+      "level": "L3",
+      "question_target": 105
+    },
+    {
+      "id": "frameworks_concurrency_l3",
+      "name": "Python Frameworks & Concurrency",
+      "level": "L3",
+      "question_target": 45
+    }
+  ],
+  "concepts": [
+    {
+      "id": "python_basics_l1__python_syntax",
+      "topic": "Python Syntax",
+      "section_id": "python_basics_l1",
+      "level": "L1",
+      "theory": "Python uses indentation to define blocks. Statements usually end at a newline; parentheses, brackets and braces allow implicit continuation. Comments start with #. Names are case-sensitive.",
+      "key_points": [
+        "Use consistent 4-space indentation. A colon introduces an indented suite after if, for, while, def, class, try and similar statements."
+      ],
+      "common_pitfalls": [
+        "IndentationError; confusing = with ==; relying on implicit global variables."
+      ]
+    },
+    {
+      "id": "python_basics_l1__variables_and_data_types",
+      "topic": "Variables and Data Types",
+      "section_id": "python_basics_l1",
+      "level": "L1",
+      "theory": "Names refer to objects. Common built-in types include int, float, bool, str, list, tuple, set, dict and NoneType. Python is dynamically and strongly typed.",
+      "key_points": [
+        "type(x) inspects a value's type; isinstance(x, T) checks type membership. Assignment binds a name; it does not necessarily copy an object."
+      ],
+      "common_pitfalls": [
+        "Mutable versus immutable objects; aliasing; bool is a subclass of int."
+      ]
+    },
+    {
+      "id": "python_basics_l1__conditional_statements",
+      "topic": "Conditional statements",
+      "section_id": "python_basics_l1",
+      "level": "L1",
+      "theory": "if, elif and else select a code path. Conditions use truth-value testing; and, or and not combine Boolean expressions.",
+      "key_points": [
+        "Use chained comparisons such as 0 < x < 10. Conditional expressions have the form a if condition else b."
+      ],
+      "common_pitfalls": [
+        "Empty containers, zero and None are falsey; non-empty containers are truthy."
+      ]
+    },
+    {
+      "id": "python_basics_l1__loops",
+      "topic": "Loops",
+      "section_id": "python_basics_l1",
+      "level": "L1",
+      "theory": "for iterates over an iterable; while repeats while a condition is true. break exits a loop, continue skips to the next iteration, and loop else runs if no break occurs.",
+      "key_points": [
+        "enumerate(iterable) gives index-value pairs; zip combines iterables; range(stop) generates integer values."
+      ],
+      "common_pitfalls": [
+        "Mutating a collection while iterating; off-by-one range boundaries; infinite while loops."
+      ]
+    },
+    {
+      "id": "python_basics_l1__typecasting",
+      "topic": "Typecasting",
+      "section_id": "python_basics_l1",
+      "level": "L1",
+      "theory": "Constructors such as int(), float(), str(), list(), tuple(), set() and bool() perform conversions where valid.",
+      "key_points": [
+        "int('12') works; int('12.5') raises ValueError; int(12.9) truncates toward zero."
+      ],
+      "common_pitfalls": [
+        "Conversion can lose information; invalid text raises ValueError; incompatible types can raise TypeError."
+      ]
+    },
+    {
+      "id": "python_basics_l1__python_exceptions",
+      "topic": "Python Exceptions",
+      "section_id": "python_basics_l1",
+      "level": "L1",
+      "theory": "Exceptions represent runtime errors. try/except handles selected errors; else runs when no exception occurs; finally runs during cleanup. raise explicitly raises an exception.",
+      "key_points": [
+        "Catch specific exceptions; define custom exceptions by subclassing Exception; use raise ... from ... for exception chaining."
+      ],
+      "common_pitfalls": [
+        "Bare except can hide defects; finally is useful for cleanup; exception handling should be narrow."
+      ]
+    },
+    {
+      "id": "python_basics_l1__functions",
+      "topic": "Functions",
+      "section_id": "python_basics_l1",
+      "level": "L1",
+      "theory": "Functions are defined with def and return values with return. Parameters can be positional-only, positional-or-keyword, keyword-only, variadic positional (*args) and variadic keyword (**kwargs).",
+      "key_points": [
+        "Default parameter values are evaluated once at function definition. Use None as a default when a fresh mutable object is required."
+      ],
+      "common_pitfalls": [
+        "Mutable default arguments; confusing print with return; scope and LEGB name lookup."
+      ]
+    },
+    {
+      "id": "python_basics_l1__built_in_functions",
+      "topic": "Built-In Functions",
+      "section_id": "python_basics_l1",
+      "level": "L1",
+      "theory": "Useful built-ins include len, range, enumerate, zip, map, filter, sorted, sum, min, max, any, all, isinstance, type and help.",
+      "key_points": [
+        "sorted returns a new list; list.sort mutates a list and returns None. any/all short-circuit."
+      ],
+      "common_pitfalls": [
+        "Know return values and whether a function mutates its input."
+      ]
+    },
+    {
+      "id": "python_basics_l1__list",
+      "topic": "List",
+      "section_id": "python_basics_l1",
+      "level": "L1",
+      "theory": "Lists are ordered, mutable sequences. Indexing is zero-based; slicing uses start:stop:step with stop excluded. Common methods include append, extend, insert, remove, pop, sort and reverse.",
+      "key_points": [
+        "Use list comprehension for transformations; a[:] makes a shallow copy; nested mutable objects remain shared in a shallow copy."
+      ],
+      "common_pitfalls": [
+        "append adds one object; extend adds elements; copying nested structures may require copy.deepcopy."
+      ]
+    },
+    {
+      "id": "python_basics_l1__tuples",
+      "topic": "Tuples",
+      "section_id": "python_basics_l1",
+      "level": "L1",
+      "theory": "Tuples are ordered, immutable sequences. A one-item tuple requires a trailing comma: (5,). Tuples can contain mutable objects.",
+      "key_points": [
+        "Tuple unpacking assigns elements to names; starred unpacking captures remaining values."
+      ],
+      "common_pitfalls": [
+        "Immutable container does not make contained mutable objects immutable."
+      ]
+    },
+    {
+      "id": "python_basics_l1__sets",
+      "topic": "Sets",
+      "section_id": "python_basics_l1",
+      "level": "L1",
+      "theory": "Sets are mutable collections of unique hashable elements. They support union, intersection, difference and symmetric difference. frozenset is immutable.",
+      "key_points": [
+        "Use in, |, &, - and ^ for membership and set operations."
+      ],
+      "common_pitfalls": [
+        "Elements must be hashable; sets do not provide positional indexing; order is not a contract."
+      ]
+    },
+    {
+      "id": "python_basics_l1__dictionaries",
+      "topic": "Dictionaries",
+      "section_id": "python_basics_l1",
+      "level": "L1",
+      "theory": "Dictionaries map hashable keys to values and preserve insertion order in modern Python. Keys are unique. Common methods include get, items, keys, values, setdefault and update.",
+      "key_points": [
+        "dict.get(key, default) avoids KeyError; dict comprehension builds mappings; collections.defaultdict can supply defaults."
+      ],
+      "common_pitfalls": [
+        "Missing-key KeyError; mutable values can be shared; keys must be hashable."
+      ]
+    },
+    {
+      "id": "dsa_l1__arrays",
+      "topic": "Arrays",
+      "section_id": "dsa_l1",
+      "level": "L1",
+      "theory": "Python lists are dynamic arrays: indexed access is O(1) average, while inserting or deleting near the beginning is O(n). Arrays are useful for contiguous indexed data.",
+      "key_points": [
+        "Two-pointer and sliding-window patterns often reduce nested-loop solutions to linear time."
+      ],
+      "common_pitfalls": [
+        "Account for shifting costs; distinguish array/list from linked-list behavior."
+      ]
+    },
+    {
+      "id": "dsa_l1__linked_lists",
+      "topic": "Linked Lists",
+      "section_id": "dsa_l1",
+      "level": "L1",
+      "theory": "A linked list stores nodes that reference the next node (and sometimes previous node). Access by position is O(n); insertion after a known node can be O(1).",
+      "key_points": [
+        "Fast/slow pointers detect cycles or find middle nodes; reversal iteratively rewires next pointers."
+      ],
+      "common_pitfalls": [
+        "No constant-time random access; pointer updates can lose the remainder of a list."
+      ]
+    },
+    {
+      "id": "dsa_l1__hash_tables",
+      "topic": "Hash Tables",
+      "section_id": "dsa_l1",
+      "level": "L1",
+      "theory": "Hash tables map keys to buckets using a hash function. Python dict and set provide average O(1) lookup, insertion and deletion.",
+      "key_points": [
+        "Keys must be hashable; equal objects must have equal hashes. Collisions are resolved internally."
+      ],
+      "common_pitfalls": [
+        "Average-case O(1) is not a worst-case guarantee; mutable custom keys should not change hash/equality."
+      ]
+    },
+    {
+      "id": "dsa_l1__heaps",
+      "topic": "Heaps",
+      "section_id": "dsa_l1",
+      "level": "L1",
+      "theory": "A binary heap is a complete binary tree with a heap-order property. Python heapq implements a min-heap.",
+      "key_points": [
+        "heappush and heappop are O(log n); heapify is O(n); the smallest item is at index 0."
+      ],
+      "common_pitfalls": [
+        "A heap is not fully sorted; use negative priorities for max-heap patterns when appropriate."
+      ]
+    },
+    {
+      "id": "dsa_l1__stacks",
+      "topic": "Stacks",
+      "section_id": "dsa_l1",
+      "level": "L1",
+      "theory": "A stack is LIFO (last in, first out). Python lists support append and pop at the end efficiently.",
+      "key_points": [
+        "Use stacks for parsing, undo history, depth-first search and matching brackets."
+      ],
+      "common_pitfalls": [
+        "Do not use pop(0) as a stack operation; it shifts remaining list elements."
+      ]
+    },
+    {
+      "id": "dsa_l1__queues",
+      "topic": "Queues",
+      "section_id": "dsa_l1",
+      "level": "L1",
+      "theory": "A queue is FIFO (first in, first out). collections.deque supports efficient append and popleft.",
+      "key_points": [
+        "Use deque for breadth-first search and producer-consumer queues; queue.Queue adds thread-safe coordination."
+      ],
+      "common_pitfalls": [
+        "list.pop(0) is O(n); choose a suitable queue implementation."
+      ]
+    },
+    {
+      "id": "dsa_l1__recursion",
+      "topic": "Recursion",
+      "section_id": "dsa_l1",
+      "level": "L1",
+      "theory": "A recursive function calls itself and needs a base case plus progress toward that case. Each call consumes call-stack space.",
+      "key_points": [
+        "Recursion is natural for trees and divide-and-conquer; iterative solutions can avoid recursion-depth limits."
+      ],
+      "common_pitfalls": [
+        "Missing base case; repeated work; Python has a recursion limit and no tail-call optimization."
+      ]
+    },
+    {
+      "id": "other_r1__modules___built_in_and_custom",
+      "topic": "Modules - Built-In & Custom",
+      "section_id": "other_r1",
+      "level": "R1",
+      "theory": "A module is a Python file; a package groups modules. import loads modules and binds names. __name__ is '__main__' when a file runs as the entry point.",
+      "key_points": [
+        "Use if __name__ == '__main__': for executable entry-point code. Prefer explicit imports and avoid circular dependencies."
+      ],
+      "common_pitfalls": [
+        "Import path issues; circular imports; running a module as script versus package."
+      ]
+    },
+    {
+      "id": "other_r1__lambda_functions",
+      "topic": "Lambda Functions",
+      "section_id": "other_r1",
+      "level": "R1",
+      "theory": "lambda creates a small anonymous function containing one expression. It is often used as a key function or short callback.",
+      "key_points": [
+        "sorted(records, key=lambda x: x['age']) sorts by age."
+      ],
+      "common_pitfalls": [
+        "Lambda cannot contain statements; a named def is clearer for complex logic."
+      ]
+    },
+    {
+      "id": "other_r1__iterators",
+      "topic": "Iterators",
+      "section_id": "other_r1",
+      "level": "R1",
+      "theory": "An iterator implements __iter__ and __next__; next() advances it and raises StopIteration when exhausted. Iterables can produce iterators.",
+      "key_points": [
+        "iter(obj) obtains an iterator; for loops consume iterators automatically."
+      ],
+      "common_pitfalls": [
+        "An iterator is usually stateful and consumed; calling iter on an iterator generally returns itself."
+      ]
+    },
+    {
+      "id": "other_r1__generators",
+      "topic": "Generators",
+      "section_id": "other_r1",
+      "level": "R1",
+      "theory": "A generator function uses yield to produce values lazily and preserve execution state between yields.",
+      "key_points": [
+        "Generator expressions use (expr for item in iterable); yield from delegates iteration."
+      ],
+      "common_pitfalls": [
+        "Generators are one-pass; they reduce memory use but may not support indexing or repeated traversal."
+      ]
+    },
+    {
+      "id": "other_r1__logging",
+      "topic": "Logging",
+      "section_id": "other_r1",
+      "level": "R1",
+      "theory": "The logging module provides levels DEBUG, INFO, WARNING, ERROR and CRITICAL. Loggers, handlers, formatters and filters control output.",
+      "key_points": [
+        "Use logging.getLogger(__name__) and parameterized messages such as logger.info('Loaded %s rows', n)."
+      ],
+      "common_pitfalls": [
+        "Avoid print for production diagnostics; configure logging once at application entry point; do not log secrets."
+      ]
+    },
+    {
+      "id": "other_r1__magic_methods",
+      "topic": "Magic Methods",
+      "section_id": "other_r1",
+      "level": "R1",
+      "theory": "Dunder methods customize Python protocols: __init__, __str__, __repr__, __len__, __iter__, __eq__, __enter__ and __exit__, among others.",
+      "key_points": [
+        "Implement context-manager behavior with __enter__ and __exit__; implement operator behavior through relevant special methods."
+      ],
+      "common_pitfalls": [
+        "Special methods are invoked by language protocols; defining a method does not automatically validate all invariants."
+      ]
+    },
+    {
+      "id": "other_r1__regular_expressions",
+      "topic": "Regular Expressions",
+      "section_id": "other_r1",
+      "level": "R1",
+      "theory": "The re module supports pattern matching, searching, substitution, splitting and compiled patterns. Raw strings are commonly used for patterns.",
+      "key_points": [
+        "re.search finds a match anywhere; re.match checks from the start; re.fullmatch requires the entire string to match."
+      ],
+      "common_pitfalls": [
+        "Greedy versus non-greedy quantifiers; escaping; catastrophic backtracking with poorly designed patterns."
+      ]
+    },
+    {
+      "id": "oop_l2__class",
+      "topic": "Class",
+      "section_id": "oop_l2",
+      "level": "L2",
+      "theory": "A class defines a type and describes attributes and behavior. Instances are objects created from the class.",
+      "key_points": [
+        "class User: ... defines a class; User() constructs an instance."
+      ],
+      "common_pitfalls": [
+        "Class attributes are shared unless shadowed by instance attributes."
+      ]
+    },
+    {
+      "id": "oop_l2__objects",
+      "topic": "Objects",
+      "section_id": "oop_l2",
+      "level": "L2",
+      "theory": "An object has identity, type and value. Variables hold references to objects rather than containing objects directly.",
+      "key_points": [
+        "is tests identity; == tests equality as defined by the object's equality behavior."
+      ],
+      "common_pitfalls": [
+        "Aliasing means multiple names can refer to the same mutable object."
+      ]
+    },
+    {
+      "id": "oop_l2__methods_and_dunders",
+      "topic": "Methods and Dunders",
+      "section_id": "oop_l2",
+      "level": "L2",
+      "theory": "Methods are functions defined in a class. Instance methods receive self; class methods receive cls; static methods receive no automatic first argument.",
+      "key_points": [
+        "Dunder methods implement protocols such as string representation, iteration, comparison and context management."
+      ],
+      "common_pitfalls": [
+        "A method's binding behavior depends on its descriptor type."
+      ]
+    },
+    {
+      "id": "oop_l2__class_and_instance_attributes",
+      "topic": "Class and Instance Attributes",
+      "section_id": "oop_l2",
+      "level": "L2",
+      "theory": "Class attributes are stored on the class and commonly shared; instance attributes belong to individual instances and are commonly stored in __dict__.",
+      "key_points": [
+        "Read lookup checks the instance and then the class hierarchy; assignment to self.attr usually creates or updates an instance attribute."
+      ],
+      "common_pitfalls": [
+        "Mutable class attributes can be unintentionally shared among instances."
+      ]
+    },
+    {
+      "id": "oop_l2__constructors_and_self",
+      "topic": "Constructors and Self",
+      "section_id": "oop_l2",
+      "level": "L2",
+      "theory": "__new__ creates an instance; __init__ initializes an already-created instance. self conventionally refers to the current instance.",
+      "key_points": [
+        "Define __init__(self, ...); Python passes the instance automatically when calling an instance method."
+      ],
+      "common_pitfalls": [
+        "__init__ should not return a non-None value; self is a convention, not a reserved keyword."
+      ]
+    },
+    {
+      "id": "oop_l2__polymorphism",
+      "topic": "Polymorphism",
+      "section_id": "oop_l2",
+      "level": "L2",
+      "theory": "Polymorphism allows different object types to be used through a common interface. Python commonly uses duck typing and method overriding.",
+      "key_points": [
+        "Code can call obj.process() without requiring every type to share an explicit base class."
+      ],
+      "common_pitfalls": [
+        "Favor behavior/interface expectations over brittle type checks."
+      ]
+    },
+    {
+      "id": "oop_l2__encapsulation",
+      "topic": "Encapsulation",
+      "section_id": "oop_l2",
+      "level": "L2",
+      "theory": "Encapsulation groups data and behavior and protects invariants through a public interface. Python uses conventions and properties rather than strict private access control.",
+      "key_points": [
+        "A single leading underscore signals non-public implementation; @property can validate access and assignment."
+      ],
+      "common_pitfalls": [
+        "Single underscore is a convention; double underscore triggers name mangling, not security."
+      ]
+    },
+    {
+      "id": "oop_l2__inheritance",
+      "topic": "Inheritance",
+      "section_id": "oop_l2",
+      "level": "L2",
+      "theory": "Inheritance allows a class to reuse or specialize a base class. Python supports multiple inheritance and method overriding.",
+      "key_points": [
+        "super() follows the method resolution order (MRO); inspect Class.mro() to view lookup order."
+      ],
+      "common_pitfalls": [
+        "Multiple inheritance can create diamond patterns; understand cooperative super() calls."
+      ]
+    },
+    {
+      "id": "oop_l2__abstraction",
+      "topic": "Abstraction",
+      "section_id": "oop_l2",
+      "level": "L2",
+      "theory": "Abstraction exposes essential operations while hiding implementation details. abc provides abstract base classes and abstractmethod.",
+      "key_points": [
+        "An abstract class with abstract methods cannot be instantiated until required methods are implemented."
+      ],
+      "common_pitfalls": [
+        "An interface-like contract can also be expressed through protocols and duck typing."
+      ]
+    },
+    {
+      "id": "oop_l2__class_method_vs_static_method_vs_instance_method",
+      "topic": "Class method vs Static method vs instance method",
+      "section_id": "oop_l2",
+      "level": "L2",
+      "theory": "Instance methods receive self and work with instance state. Class methods receive cls and can provide alternate constructors. Static methods receive no implicit instance or class.",
+      "key_points": [
+        "@classmethod and @staticmethod change method binding behavior."
+      ],
+      "common_pitfalls": [
+        "Use the method type that communicates the required state and responsibility."
+      ]
+    },
+    {
+      "id": "packages_l3__numpy",
+      "topic": "NumPy",
+      "section_id": "packages_l3",
+      "level": "L3",
+      "theory": "NumPy provides efficient N-dimensional arrays and vectorized numerical operations. Arrays usually have a single dtype and are designed for bulk computation.",
+      "key_points": [
+        "np.array creates arrays; broadcasting aligns compatible shapes; ufuncs operate elementwise."
+      ],
+      "common_pitfalls": [
+        "Shape mismatch; dtype coercion; views versus copies; Python loops may be slower than vectorized operations."
+      ]
+    },
+    {
+      "id": "packages_l3__numpy_arrays",
+      "topic": "NumPy Arrays",
+      "section_id": "packages_l3",
+      "level": "L3",
+      "theory": "ndarray has attributes such as shape, ndim, size and dtype. Reshape changes dimensions without changing element count.",
+      "key_points": [
+        "Use reshape, transpose, flatten, ravel and astype as appropriate."
+      ],
+      "common_pitfalls": [
+        "reshape requires compatible element count; views can share underlying memory."
+      ]
+    },
+    {
+      "id": "packages_l3__numpy_indexing_and_selection",
+      "topic": "NumPy Indexing and Selection",
+      "section_id": "packages_l3",
+      "level": "L3",
+      "theory": "Basic slicing often returns a view; integer-array and Boolean-array advanced indexing generally return copies. Broadcasting supports many vectorized selections.",
+      "key_points": [
+        "arr[1:4] slices; arr[arr > 0] applies a Boolean mask."
+      ],
+      "common_pitfalls": [
+        "Modifying a view can modify the original array; advanced indexing copy behavior matters."
+      ]
+    },
+    {
+      "id": "packages_l3__pandas",
+      "topic": "Pandas",
+      "section_id": "packages_l3",
+      "level": "L3",
+      "theory": "Pandas provides Series and DataFrame structures for labeled data analysis. It supports cleaning, grouping, joining, reshaping and time-series operations.",
+      "key_points": [
+        "Use read_csv/read_parquet, head, info, describe, groupby and to_* methods."
+      ],
+      "common_pitfalls": [
+        "Index alignment can affect operations; inspect dtypes and missing values; avoid unnecessary row-wise apply."
+      ]
+    },
+    {
+      "id": "packages_l3__pandas_series_indexing_and_selection",
+      "topic": "Pandas Series indexing and selection",
+      "section_id": "packages_l3",
+      "level": "L3",
+      "theory": "A Series is a one-dimensional labeled array. loc selects by label; iloc selects by integer position.",
+      "key_points": [
+        "s.loc['x'] is label-based; s.iloc[0] is positional."
+      ],
+      "common_pitfalls": [
+        "Integer labels can make s[0] ambiguous; prefer explicit loc/iloc."
+      ]
+    },
+    {
+      "id": "packages_l3__pandas_dataframe_indexing_and_selection",
+      "topic": "Pandas DataFrame indexing and selection",
+      "section_id": "packages_l3",
+      "level": "L3",
+      "theory": "A DataFrame is a two-dimensional labeled table. Use loc/iloc, column selection, Boolean masks and assign for transformations.",
+      "key_points": [
+        "df.loc[mask, ['a','b']] selects rows and columns by labels; df.iloc uses positions."
+      ],
+      "common_pitfalls": [
+        "Chained assignment can lead to SettingWithCopyWarning; use a single loc assignment."
+      ]
+    },
+    {
+      "id": "packages_l3__merging_joining_concatenating_aggregating_dataframes",
+      "topic": "Merging, joining, concatenating, aggregating dataframes",
+      "section_id": "packages_l3",
+      "level": "L3",
+      "theory": "merge performs database-style joins on keys; join commonly aligns indexes; concat stacks objects along an axis; groupby aggregates by groups.",
+      "key_points": [
+        "Specify join keys and validate expected cardinality; use groupby(...).agg(...)."
+      ],
+      "common_pitfalls": [
+        "Duplicate keys can multiply rows; check null join keys and row counts before/after joins."
+      ]
+    },
+    {
+      "id": "packages_l3__list_comprehensions",
+      "topic": "List Comprehensions",
+      "section_id": "packages_l3",
+      "level": "L3",
+      "theory": "A list comprehension constructs a list from an iterable with an optional condition.",
+      "key_points": [
+        "[x*x for x in values if x > 0] transforms and filters values."
+      ],
+      "common_pitfalls": [
+        "Use a normal loop for complex side effects or hard-to-read nested logic."
+      ]
+    },
+    {
+      "id": "packages_l3__generator_expressions",
+      "topic": "Generator Expressions",
+      "section_id": "packages_l3",
+      "level": "L3",
+      "theory": "A generator expression lazily yields values and usually uses less memory than building a list.",
+      "key_points": [
+        "sum(x*x for x in values) streams values into sum."
+      ],
+      "common_pitfalls": [
+        "A generator is generally consumed once; materialize it if multiple passes are required."
+      ]
+    },
+    {
+      "id": "packages_l3__file_io_operations",
+      "topic": "File IO Operations",
+      "section_id": "packages_l3",
+      "level": "L3",
+      "theory": "open() returns a file object. Common modes include r, w, a, x and binary variants. Context managers close files reliably.",
+      "key_points": [
+        "with open(path, encoding='utf-8') as f: ...; use pathlib for path manipulation."
+      ],
+      "common_pitfalls": [
+        "w truncates existing files; specify encoding for text; handle errors and large files incrementally."
+      ]
+    },
+    {
+      "id": "packages_l3__working_with_files_excel_pdf",
+      "topic": "Working with Files (Excel, PDF)",
+      "section_id": "packages_l3",
+      "level": "L3",
+      "theory": "Excel files can be handled with pandas or openpyxl; PDFs commonly require dedicated parsing libraries. File formats have different structures and limitations.",
+      "key_points": [
+        "Use pandas.read_excel for tabular sheets; use openpyxl for workbook-level formatting; select a PDF parser based on whether text is embedded or scanned."
+      ],
+      "common_pitfalls": [
+        "Scanned PDFs need OCR; formulas and formatting may not round-trip perfectly; validate sheet names and data types."
+      ]
+    },
+    {
+      "id": "packages_l3__snowpark",
+      "topic": "Snowpark",
+      "section_id": "packages_l3",
+      "level": "L3",
+      "theory": "Snowpark is Snowflake's developer framework for processing data using DataFrame APIs and pushing computation to Snowflake. It supports Python and other languages.",
+      "key_points": [
+        "Create a Session, build DataFrame transformations, and call an action such as collect or write to execute work."
+      ],
+      "common_pitfalls": [
+        "Avoid pulling large datasets to the client; understand lazy execution, pushdown and warehouse cost."
+      ]
+    },
+    {
+      "id": "packages_l3__code_optimization",
+      "topic": "Code Optimization",
+      "section_id": "packages_l3",
+      "level": "L3",
+      "theory": "Optimization starts with measurement and profiling. Choose appropriate algorithms, data structures, vectorization, batching and I/O strategies.",
+      "key_points": [
+        "Use timeit/cProfile for Python profiling; reduce repeated work; process data in chunks when needed."
+      ],
+      "common_pitfalls": [
+        "Premature optimization; optimizing the wrong bottleneck; memory and runtime trade-offs."
+      ]
+    },
+    {
+      "id": "packages_l3__json_and_python_api",
+      "topic": "JSON & Python API",
+      "section_id": "packages_l3",
+      "level": "L3",
+      "theory": "JSON maps objects to Python dicts, arrays to lists, strings/numbers/booleans/null to Python equivalents. APIs expose resources through HTTP methods and status codes.",
+      "key_points": [
+        "json.loads parses text; json.dumps serializes Python values; requests or an async HTTP client can call HTTP APIs."
+      ],
+      "common_pitfalls": [
+        "JSON has no native datetime or NaN standard; handle pagination, retries, timeouts, authentication and rate limits."
+      ]
+    },
+    {
+      "id": "packages_l3__decorators",
+      "topic": "Decorators",
+      "section_id": "packages_l3",
+      "level": "L3",
+      "theory": "A decorator wraps or replaces a function or class. @decorator syntax applies a callable transformation at definition time.",
+      "key_points": [
+        "Use functools.wraps to preserve wrapped function metadata; decorators can add logging, timing, authorization or caching."
+      ],
+      "common_pitfalls": [
+        "Closure and argument forwarding; decorator order; preserving metadata and return values."
+      ]
+    },
+    {
+      "id": "packages_l3__building_and_developing_apis_with_python",
+      "topic": "Building & Developing APIs with Python",
+      "section_id": "packages_l3",
+      "level": "L3",
+      "theory": "An API defines a contract for clients. FastAPI uses type hints and Pydantic models for request validation and OpenAPI generation. REST commonly uses resources and HTTP methods.",
+      "key_points": [
+        "Separate routing, validation, business logic and persistence; return suitable status codes; document schemas."
+      ],
+      "common_pitfalls": [
+        "Validate inputs; use dependency management; handle errors; secure secrets; design pagination and idempotency."
+      ]
+    },
+    {
+      "id": "frameworks_concurrency_l3__synchronous_+_asynchronous___fastapi_rest_api",
+      "topic": "Synchronous + Asynchronous - FastAPI, REST API",
+      "section_id": "frameworks_concurrency_l3",
+      "level": "L3",
+      "theory": "Synchronous code waits for an operation to finish before proceeding. Async code can suspend at await points so an event loop can run other tasks. FastAPI supports both def and async def endpoints.",
+      "key_points": [
+        "Use async def with await for non-blocking async I/O libraries; use def for blocking libraries unless offloaded appropriately."
+      ],
+      "common_pitfalls": [
+        "Declaring async does not make blocking calls non-blocking; use correct async-compatible clients."
+      ]
+    },
+    {
+      "id": "frameworks_concurrency_l3__gil",
+      "topic": "GIL",
+      "section_id": "frameworks_concurrency_l3",
+      "level": "L3",
+      "theory": "In standard CPython builds, the Global Interpreter Lock historically allows only one thread at a time to execute Python bytecode within a process. It limits CPU-bound thread parallelism, while threads can still help I/O-bound work.",
+      "key_points": [
+        "Threads are useful for concurrent I/O; multiprocessing can use multiple processes for CPU-bound parallelism. Python versions/builds may offer free-threaded options."
+      ],
+      "common_pitfalls": [
+        "Do not assume every Python implementation/build has identical GIL behavior; distinguish concurrency from parallelism."
+      ]
+    },
+    {
+      "id": "frameworks_concurrency_l3__multiprocessing",
+      "topic": "Multiprocessing",
+      "section_id": "frameworks_concurrency_l3",
+      "level": "L3",
+      "theory": "multiprocessing runs work in separate processes, enabling CPU parallelism and separate address spaces. Communication uses pipes, queues, shared memory or managers.",
+      "key_points": [
+        "Use a process pool for independent CPU-bound tasks; protect process startup with the main guard where required."
+      ],
+      "common_pitfalls": [
+        "Serialization and process startup overhead; platform start methods; avoid passing huge objects unnecessarily."
+      ]
+    },
+    {
+      "id": "frameworks_concurrency_l3__asynchrony",
+      "topic": "Asynchrony",
+      "section_id": "frameworks_concurrency_l3",
+      "level": "L3",
+      "theory": "async def defines a coroutine function; calling it creates a coroutine object. await suspends the coroutine until an awaitable completes. An event loop schedules tasks.",
+      "key_points": [
+        "asyncio.run starts an event loop; create_task schedules concurrent work; gather awaits multiple tasks."
+      ],
+      "common_pitfalls": [
+        "CPU-bound work blocks the event loop; cancellation, timeouts and exception propagation require care."
+      ]
+    },
+    {
+      "id": "frameworks_concurrency_l3__threading",
+      "topic": "Threading",
+      "section_id": "frameworks_concurrency_l3",
+      "level": "L3",
+      "theory": "Threads share process memory and are useful for overlapping I/O waits. Synchronization primitives include Lock, RLock, Event, Condition and Queue.",
+      "key_points": [
+        "Use concurrent.futures.ThreadPoolExecutor for convenient thread pools; protect shared mutable state with synchronization."
+      ],
+      "common_pitfalls": [
+        "Race conditions, deadlocks and shared-state bugs; the GIL does not eliminate all thread-safety concerns."
+      ]
+    }
+  ],
+  "question_bank": [
+    {
+      "id": "pyde_001",
+      "section_id": "python_basics_l1",
+      "topic": "Python Syntax",
+      "difficulty": "easy",
+      "prompt": "Which statement correctly describes how Python defines a code block?",
+      "options": [
+        { "id": "A", "text": "Curly braces" },
+        { "id": "B", "text": "Indentation" },
+        { "id": "C", "text": "Semicolons" },
+        { "id": "D", "text": "Parentheses" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "Python uses indentation to delimit suites such as function and conditional bodies."
+    },
+    {
+      "id": "pyde_002",
+      "section_id": "python_basics_l1",
+      "topic": "Variables and Data Types",
+      "difficulty": "medium",
+      "prompt": "What does assigning b = a do when a refers to a list?",
+      "options": [
+        { "id": "A", "text": "Always creates a deep copy" },
+        { "id": "B", "text": "Makes b refer to the same list object" },
+        { "id": "C", "text": "Converts the list to a tuple" },
+        { "id": "D", "text": "Copies only the first element" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "Assignment binds another name to the same object; it does not copy the list."
+    },
+    {
+      "id": "pyde_003",
+      "section_id": "python_basics_l1",
+      "topic": "Conditional statements",
+      "difficulty": "easy",
+      "prompt": "Which value is falsey in Python?",
+      "options": [
+        { "id": "A", "text": "'0'" },
+        { "id": "B", "text": "[0]" },
+        { "id": "C", "text": "0" },
+        { "id": "D", "text": "'False'" }
+      ],
+      "correct_option_ids": ["C"],
+      "explanation": "Numeric zero is falsey. Non-empty strings and lists are truthy, even when their contents look false-like."
+    },
+    {
+      "id": "pyde_004",
+      "section_id": "python_basics_l1",
+      "topic": "Loops",
+      "difficulty": "easy",
+      "prompt": "What does enumerate(items) provide during iteration?",
+      "options": [
+        { "id": "A", "text": "Only values" },
+        { "id": "B", "text": "Only indexes" },
+        { "id": "C", "text": "Index-value pairs" },
+        { "id": "D", "text": "Sorted values" }
+      ],
+      "correct_option_ids": ["C"],
+      "explanation": "enumerate yields pairs containing a count and the corresponding item."
+    },
+    {
+      "id": "pyde_005",
+      "section_id": "python_basics_l1",
+      "topic": "Typecasting",
+      "difficulty": "medium",
+      "prompt": "What happens when int('3.5') is executed?",
+      "options": [
+        { "id": "A", "text": "Returns 3" },
+        { "id": "B", "text": "Returns 4" },
+        { "id": "C", "text": "Raises ValueError" },
+        { "id": "D", "text": "Returns 3.5" }
+      ],
+      "correct_option_ids": ["C"],
+      "explanation": "The string is not a valid integer literal. Convert to float first if truncation is intended."
+    },
+    {
+      "id": "pyde_006",
+      "section_id": "python_basics_l1",
+      "topic": "Python Exceptions",
+      "difficulty": "easy",
+      "prompt": "Which block runs whether or not an exception occurs in a try statement?",
+      "options": [
+        { "id": "A", "text": "else" },
+        { "id": "B", "text": "except" },
+        { "id": "C", "text": "finally" },
+        { "id": "D", "text": "raise" }
+      ],
+      "correct_option_ids": ["C"],
+      "explanation": "finally is intended for cleanup and runs on normal and exceptional exit, subject to process termination caveats."
+    },
+    {
+      "id": "pyde_007",
+      "section_id": "python_basics_l1",
+      "topic": "Functions",
+      "difficulty": "medium",
+      "prompt": "Why should a mutable list usually not be used as a function's default argument?",
+      "options": [
+        { "id": "A", "text": "Lists cannot be defaults" },
+        { "id": "B", "text": "The default list is created once and shared across calls" },
+        { "id": "C", "text": "Python copies it on every call" },
+        { "id": "D", "text": "It makes the function asynchronous" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "Default expressions are evaluated once when the function is defined, so mutations can persist across calls."
+    },
+    {
+      "id": "pyde_008",
+      "section_id": "python_basics_l1",
+      "topic": "Built-In Functions",
+      "difficulty": "easy",
+      "prompt": "What does sorted(my_list) return?",
+      "options": [
+        { "id": "A", "text": "The same list after in-place sorting" },
+        { "id": "B", "text": "A new sorted list" },
+        { "id": "C", "text": "None" },
+        { "id": "D", "text": "A generator" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "sorted returns a new list and leaves the original iterable unchanged."
+    },
+    {
+      "id": "pyde_009",
+      "section_id": "python_basics_l1",
+      "topic": "List",
+      "difficulty": "easy",
+      "prompt": "What is the difference between append(x) and extend(iterable)?",
+      "options": [
+        { "id": "A", "text": "They are identical" },
+        { "id": "B", "text": "append adds x as one element; extend adds each item" },
+        { "id": "C", "text": "append sorts; extend reverses" },
+        { "id": "D", "text": "extend adds one nested list" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "append adds one object; extend iterates over its input and adds each element."
+    },
+    {
+      "id": "pyde_010",
+      "section_id": "python_basics_l1",
+      "topic": "Tuples",
+      "difficulty": "easy",
+      "prompt": "How do you create a one-element tuple containing 7?",
+      "options": [
+        { "id": "A", "text": "(7)" },
+        { "id": "B", "text": "[7]" },
+        { "id": "C", "text": "(7,)" },
+        { "id": "D", "text": "tuple(7)" }
+      ],
+      "correct_option_ids": ["C"],
+      "explanation": "The comma makes it a tuple; parentheses alone are not what defines tuple-ness."
+    },
+    {
+      "id": "pyde_011",
+      "section_id": "python_basics_l1",
+      "topic": "Sets",
+      "difficulty": "medium",
+      "prompt": "Which requirement applies to elements stored in a Python set?",
+      "options": [
+        { "id": "A", "text": "They must be integers" },
+        { "id": "B", "text": "They must be hashable" },
+        { "id": "C", "text": "They must be sortable" },
+        { "id": "D", "text": "They must be strings" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "Set elements must be hashable so Python can compute their hash and compare equality."
+    },
+    {
+      "id": "pyde_012",
+      "section_id": "python_basics_l1",
+      "topic": "Dictionaries",
+      "difficulty": "easy",
+      "prompt": "What does d.get('missing', 0) do if the key is absent?",
+      "options": [
+        { "id": "A", "text": "Raises KeyError" },
+        { "id": "B", "text": "Returns None always" },
+        { "id": "C", "text": "Returns 0" },
+        { "id": "D", "text": "Adds the key automatically" }
+      ],
+      "correct_option_ids": ["C"],
+      "explanation": "get returns the provided default without raising KeyError; it does not insert the key."
+    },
+    {
+      "id": "pyde_013",
+      "section_id": "dsa_l1",
+      "topic": "Arrays",
+      "difficulty": "easy",
+      "prompt": "What is the average time complexity of accessing a Python list element by index?",
+      "options": [
+        { "id": "A", "text": "O(1)" },
+        { "id": "B", "text": "O(log n)" },
+        { "id": "C", "text": "O(n)" },
+        { "id": "D", "text": "O(n²)" }
+      ],
+      "correct_option_ids": ["A"],
+      "explanation": "Dynamic arrays provide constant-time indexed access on average."
+    },
+    {
+      "id": "pyde_014",
+      "section_id": "dsa_l1",
+      "topic": "Linked Lists",
+      "difficulty": "easy",
+      "prompt": "What is the typical time complexity of accessing the kth element of a singly linked list?",
+      "options": [
+        { "id": "A", "text": "O(1)" },
+        { "id": "B", "text": "O(log n)" },
+        { "id": "C", "text": "O(n)" },
+        { "id": "D", "text": "O(n log n)" }
+      ],
+      "correct_option_ids": ["C"],
+      "explanation": "A linked list must follow next references from the head to reach a position."
+    },
+    {
+      "id": "pyde_015",
+      "section_id": "dsa_l1",
+      "topic": "Hash Tables",
+      "difficulty": "easy",
+      "prompt": "Average-case dictionary lookup by key is typically:",
+      "options": [
+        { "id": "A", "text": "O(1)" },
+        { "id": "B", "text": "O(log n)" },
+        { "id": "C", "text": "O(n)" },
+        { "id": "D", "text": "O(n²)" }
+      ],
+      "correct_option_ids": ["A"],
+      "explanation": "Hash tables provide average constant-time lookup, though worst-case behavior can be worse."
+    },
+    {
+      "id": "pyde_016",
+      "section_id": "dsa_l1",
+      "topic": "Heaps",
+      "difficulty": "easy",
+      "prompt": "In Python's heapq min-heap, where is the smallest element?",
+      "options": [
+        { "id": "A", "text": "At index 0" },
+        { "id": "B", "text": "At the last index" },
+        { "id": "C", "text": "At the middle index" },
+        { "id": "D", "text": "At an arbitrary leaf" }
+      ],
+      "correct_option_ids": ["A"],
+      "explanation": "heapq maintains the min-heap property, so the root at index zero is smallest."
+    },
+    {
+      "id": "pyde_017",
+      "section_id": "dsa_l1",
+      "topic": "Stacks",
+      "difficulty": "easy",
+      "prompt": "A stack follows which ordering principle?",
+      "options": [
+        { "id": "A", "text": "FIFO" },
+        { "id": "B", "text": "LIFO" },
+        { "id": "C", "text": "Random order" },
+        { "id": "D", "text": "Sorted order" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "The last item pushed is the first item popped."
+    },
+    {
+      "id": "pyde_018",
+      "section_id": "dsa_l1",
+      "topic": "Queues",
+      "difficulty": "easy",
+      "prompt": "Which standard-library structure supports efficient appends and pops from both ends?",
+      "options": [
+        { "id": "A", "text": "list only" },
+        { "id": "B", "text": "collections.deque" },
+        { "id": "C", "text": "set" },
+        { "id": "D", "text": "dict" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "deque is designed for efficient operations at both ends, including popleft."
+    },
+    {
+      "id": "pyde_019",
+      "section_id": "dsa_l1",
+      "topic": "Recursion",
+      "difficulty": "medium",
+      "prompt": "What is essential to ensure a recursive function eventually stops?",
+      "options": [
+        { "id": "A", "text": "A global variable" },
+        { "id": "B", "text": "A base case and progress toward it" },
+        { "id": "C", "text": "A for loop" },
+        { "id": "D", "text": "A class" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "A base case terminates recursion; each recursive step must move toward it."
+    },
+    {
+      "id": "pyde_020",
+      "section_id": "other_r1",
+      "topic": "Modules - Built-In & Custom",
+      "difficulty": "medium",
+      "prompt": "What is the purpose of if __name__ == '__main__': ?",
+      "options": [
+        { "id": "A", "text": "To import every module" },
+        { "id": "B", "text": "To run entry-point code only when the file is executed as the main program" },
+        { "id": "C", "text": "To create a package" },
+        { "id": "D", "text": "To enable debugging" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "When imported, a module's __name__ is its module name; when executed as the main program it is '__main__'."
+    },
+    {
+      "id": "pyde_021",
+      "section_id": "other_r1",
+      "topic": "Lambda Functions",
+      "difficulty": "easy",
+      "prompt": "A Python lambda expression can contain:",
+      "options": [
+        { "id": "A", "text": "Multiple statements" },
+        { "id": "B", "text": "A single expression" },
+        { "id": "C", "text": "A class definition" },
+        { "id": "D", "text": "A try/except block" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "lambda creates a small anonymous function whose body is one expression."
+    },
+    {
+      "id": "pyde_022",
+      "section_id": "other_r1",
+      "topic": "Iterators",
+      "difficulty": "easy",
+      "prompt": "Which exception signals that an iterator has no more items?",
+      "options": [
+        { "id": "A", "text": "IndexError" },
+        { "id": "B", "text": "StopIteration" },
+        { "id": "C", "text": "ValueError" },
+        { "id": "D", "text": "EOFError" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "The iterator protocol uses StopIteration to signal exhaustion."
+    },
+    {
+      "id": "pyde_023",
+      "section_id": "other_r1",
+      "topic": "Generators",
+      "difficulty": "easy",
+      "prompt": "What is a key benefit of generators?",
+      "options": [
+        { "id": "A", "text": "They always run in parallel" },
+        { "id": "B", "text": "They produce values lazily" },
+        { "id": "C", "text": "They support random indexing" },
+        { "id": "D", "text": "They automatically cache every value" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "Generators yield values on demand, often reducing memory use for large streams."
+    },
+    {
+      "id": "pyde_024",
+      "section_id": "other_r1",
+      "topic": "Logging",
+      "difficulty": "easy",
+      "prompt": "Which logging level is more severe: WARNING or ERROR?",
+      "options": [
+        { "id": "A", "text": "WARNING" },
+        { "id": "B", "text": "ERROR" },
+        { "id": "C", "text": "They are equal" },
+        { "id": "D", "text": "Neither is a level" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "The standard severity order places ERROR above WARNING."
+    },
+    {
+      "id": "pyde_025",
+      "section_id": "other_r1",
+      "topic": "Magic Methods",
+      "difficulty": "easy",
+      "prompt": "Which method is commonly used to provide a user-friendly string representation?",
+      "options": [
+        { "id": "A", "text": "__iter__" },
+        { "id": "B", "text": "__str__" },
+        { "id": "C", "text": "__next__" },
+        { "id": "D", "text": "__hash__" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "str(obj) calls __str__ when available; __repr__ is intended as an unambiguous developer representation."
+    },
+    {
+      "id": "pyde_026",
+      "section_id": "other_r1",
+      "topic": "Regular Expressions",
+      "difficulty": "medium",
+      "prompt": "In Python's re module, what does re.fullmatch require?",
+      "options": [
+        { "id": "A", "text": "A match at the beginning only" },
+        { "id": "B", "text": "A match anywhere" },
+        { "id": "C", "text": "The entire string to match the pattern" },
+        { "id": "D", "text": "At least two matches" }
+      ],
+      "correct_option_ids": ["C"],
+      "explanation": "fullmatch succeeds only when the complete string matches the pattern."
+    },
+    {
+      "id": "pyde_027",
+      "section_id": "oop_l2",
+      "topic": "Class",
+      "difficulty": "easy",
+      "prompt": "What is a class in Python?",
+      "options": [
+        { "id": "A", "text": "A running process" },
+        { "id": "B", "text": "A blueprint/type used to create instances" },
+        { "id": "C", "text": "A module-level variable" },
+        { "id": "D", "text": "A list of functions only" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "A class defines a type and its behavior; instances are objects created from it."
+    },
+    {
+      "id": "pyde_028",
+      "section_id": "oop_l2",
+      "topic": "Objects",
+      "difficulty": "medium",
+      "prompt": "What does the is operator compare?",
+      "options": [
+        { "id": "A", "text": "Value equality" },
+        { "id": "B", "text": "Object identity" },
+        { "id": "C", "text": "Sort order" },
+        { "id": "D", "text": "Object size" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "is checks whether two references point to the same object; == checks equality."
+    },
+    {
+      "id": "pyde_029",
+      "section_id": "oop_l2",
+      "topic": "Methods and Dunders",
+      "difficulty": "easy",
+      "prompt": "What is the conventional first parameter of an instance method?",
+      "options": [
+        { "id": "A", "text": "cls" },
+        { "id": "B", "text": "self" },
+        { "id": "C", "text": "this" },
+        { "id": "D", "text": "instance" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "self refers to the current instance by convention; Python passes it when the method is called on an instance."
+    },
+    {
+      "id": "pyde_030",
+      "section_id": "oop_l2",
+      "topic": "Class and Instance Attributes",
+      "difficulty": "medium",
+      "prompt": "If a mutable list is defined as a class attribute, what is a likely risk?",
+      "options": [
+        { "id": "A", "text": "Every instance gets an automatic deep copy" },
+        { "id": "B", "text": "Instances can share and mutate the same list" },
+        { "id": "C", "text": "The class cannot be instantiated" },
+        { "id": "D", "text": "The list becomes immutable" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "A mutable class attribute is shared unless shadowed, so one instance's mutation may affect others."
+    },
+    {
+      "id": "pyde_031",
+      "section_id": "oop_l2",
+      "topic": "Constructors and Self",
+      "difficulty": "medium",
+      "prompt": "Which method initializes a newly created instance?",
+      "options": [
+        { "id": "A", "text": "__new__" },
+        { "id": "B", "text": "__init__" },
+        { "id": "C", "text": "__call__" },
+        { "id": "D", "text": "__main__" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "__new__ creates the object; __init__ initializes it after creation."
+    },
+    {
+      "id": "pyde_032",
+      "section_id": "oop_l2",
+      "topic": "Polymorphism",
+      "difficulty": "medium",
+      "prompt": "What is duck typing?",
+      "options": [
+        { "id": "A", "text": "Requiring exact class identity" },
+        { "id": "B", "text": "Using an object based on supported behavior rather than its declared type" },
+        { "id": "C", "text": "Converting every object to a string" },
+        { "id": "D", "text": "A form of encryption" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "Duck typing focuses on whether an object provides the operations required by the code."
+    },
+    {
+      "id": "pyde_033",
+      "section_id": "oop_l2",
+      "topic": "Encapsulation",
+      "difficulty": "medium",
+      "prompt": "What does a single leading underscore on an attribute generally indicate?",
+      "options": [
+        { "id": "A", "text": "Strict private access enforced by Python" },
+        { "id": "B", "text": "A non-public implementation detail by convention" },
+        { "id": "C", "text": "A static variable" },
+        { "id": "D", "text": "A compiler-generated name" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "A single underscore is a convention; it does not prevent external access."
+    },
+    {
+      "id": "pyde_034",
+      "section_id": "oop_l2",
+      "topic": "Inheritance",
+      "difficulty": "easy",
+      "prompt": "Which statement about Python inheritance is true?",
+      "options": [
+        { "id": "A", "text": "Python supports only one base class" },
+        { "id": "B", "text": "Python supports multiple inheritance" },
+        { "id": "C", "text": "Inheritance is available only to built-in classes" },
+        { "id": "D", "text": "A child class cannot override methods" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "Python supports multiple inheritance and uses method resolution order to determine lookup."
+    },
+    {
+      "id": "pyde_035",
+      "section_id": "oop_l2",
+      "topic": "Abstraction",
+      "difficulty": "easy",
+      "prompt": "Which module provides abstract base class support?",
+      "options": [
+        { "id": "A", "text": "abc" },
+        { "id": "B", "text": "interface" },
+        { "id": "C", "text": "abstract" },
+        { "id": "D", "text": "typing_only" }
+      ],
+      "correct_option_ids": ["A"],
+      "explanation": "The abc module provides ABC and abstractmethod for abstract base classes."
+    },
+    {
+      "id": "pyde_036",
+      "section_id": "oop_l2",
+      "topic": "Class method vs Static method vs instance method",
+      "difficulty": "medium",
+      "prompt": "What is automatically passed to a class method?",
+      "options": [
+        { "id": "A", "text": "self" },
+        { "id": "B", "text": "cls" },
+        { "id": "C", "text": "Both self and cls" },
+        { "id": "D", "text": "No first argument" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "A class method receives the class as its first argument, conventionally named cls."
+    },
+    {
+      "id": "pyde_037",
+      "section_id": "packages_l3",
+      "topic": "NumPy",
+      "difficulty": "easy",
+      "prompt": "What is a major advantage of NumPy arrays over ordinary Python lists for numerical workloads?",
+      "options": [
+        { "id": "A", "text": "They can store arbitrary mixed objects more efficiently" },
+        { "id": "B", "text": "Vectorized operations over homogeneous typed data" },
+        { "id": "C", "text": "They always use less memory for every possible workload" },
+        { "id": "D", "text": "They are immutable" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "NumPy arrays support efficient typed, vectorized numerical operations."
+    },
+    {
+      "id": "pyde_038",
+      "section_id": "packages_l3",
+      "topic": "NumPy Arrays",
+      "difficulty": "easy",
+      "prompt": "Which ndarray attribute reports its dimensions as a tuple?",
+      "options": [
+        { "id": "A", "text": "dtype" },
+        { "id": "B", "text": "shape" },
+        { "id": "C", "text": "size" },
+        { "id": "D", "text": "ndim only" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "shape reports the length along each axis, such as (rows, columns)."
+    },
+    {
+      "id": "pyde_039",
+      "section_id": "packages_l3",
+      "topic": "NumPy Indexing and Selection",
+      "difficulty": "medium",
+      "prompt": "What is generally true of NumPy basic slicing such as arr[1:4]?",
+      "options": [
+        { "id": "A", "text": "It always returns a deep copy" },
+        { "id": "B", "text": "It often returns a view sharing memory" },
+        { "id": "C", "text": "It returns a Python set" },
+        { "id": "D", "text": "It sorts the array" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "Basic slicing commonly returns a view; changes through the view may affect the original array."
+    },
+    {
+      "id": "pyde_040",
+      "section_id": "packages_l3",
+      "topic": "Pandas",
+      "difficulty": "easy",
+      "prompt": "Which Pandas object is two-dimensional and labeled on both axes?",
+      "options": [
+        { "id": "A", "text": "Series" },
+        { "id": "B", "text": "DataFrame" },
+        { "id": "C", "text": "Index" },
+        { "id": "D", "text": "Scalar" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "A DataFrame has labeled rows and columns."
+    },
+    {
+      "id": "pyde_041",
+      "section_id": "packages_l3",
+      "topic": "Pandas Series indexing and selection",
+      "difficulty": "easy",
+      "prompt": "Which accessor selects a Series by integer position?",
+      "options": [
+        { "id": "A", "text": "loc" },
+        { "id": "B", "text": "iloc" },
+        { "id": "C", "text": "at_label" },
+        { "id": "D", "text": "ix_only" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "iloc is position-based; loc is label-based."
+    },
+    {
+      "id": "pyde_042",
+      "section_id": "packages_l3",
+      "topic": "Pandas DataFrame indexing and selection",
+      "difficulty": "medium",
+      "prompt": "Which is the clearest way to assign to selected rows and columns?",
+      "options": [
+        { "id": "A", "text": "Chained indexing" },
+        { "id": "B", "text": "df.loc[mask, 'col'] = value" },
+        { "id": "C", "text": "df[mask]['col'] = value" },
+        { "id": "D", "text": "df.iloc['name']" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "A single .loc assignment avoids many chained-assignment pitfalls."
+    },
+    {
+      "id": "pyde_043",
+      "section_id": "packages_l3",
+      "topic": "Merging, joining, concatenating, aggregating dataframes",
+      "difficulty": "medium",
+      "prompt": "What can happen when both tables contain duplicate values for a merge key?",
+      "options": [
+        { "id": "A", "text": "The merge always removes duplicates" },
+        { "id": "B", "text": "The join can multiply matching rows" },
+        { "id": "C", "text": "Pandas refuses all duplicate keys" },
+        { "id": "D", "text": "The key is automatically sorted" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "Many-to-many matching can produce a Cartesian multiplication for duplicate key combinations."
+    },
+    {
+      "id": "pyde_044",
+      "section_id": "packages_l3",
+      "topic": "List Comprehensions",
+      "difficulty": "easy",
+      "prompt": "What does [x*x for x in range(3)] produce?",
+      "options": [
+        { "id": "A", "text": "[0, 1, 2]" },
+        { "id": "B", "text": "[0, 1, 4]" },
+        { "id": "C", "text": "[1, 4, 9]" },
+        { "id": "D", "text": "A generator" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "The expression squares each value from 0 through 2 and builds a list."
+    },
+    {
+      "id": "pyde_045",
+      "section_id": "packages_l3",
+      "topic": "Generator Expressions",
+      "difficulty": "easy",
+      "prompt": "Which syntax creates a generator expression?",
+      "options": [
+        { "id": "A", "text": "[x for x in data]" },
+        { "id": "B", "text": "{x for x in data}" },
+        { "id": "C", "text": "(x for x in data)" },
+        { "id": "D", "text": "{x:x for x in data}" }
+      ],
+      "correct_option_ids": ["C"],
+      "explanation": "Parentheses around a comprehension expression create a generator expression."
+    },
+    {
+      "id": "pyde_046",
+      "section_id": "packages_l3",
+      "topic": "File IO Operations",
+      "difficulty": "easy",
+      "prompt": "Why is the with statement recommended when opening a file?",
+      "options": [
+        { "id": "A", "text": "It makes all reads asynchronous" },
+        { "id": "B", "text": "It ensures the file is closed when the block exits" },
+        { "id": "C", "text": "It prevents all I/O errors" },
+        { "id": "D", "text": "It encrypts file contents" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "A context manager reliably performs cleanup, including closing the file after exceptions."
+    },
+    {
+      "id": "pyde_047",
+      "section_id": "packages_l3",
+      "topic": "Working with Files (Excel, PDF)",
+      "difficulty": "medium",
+      "prompt": "What is commonly required to extract text from a scanned PDF image?",
+      "options": [
+        { "id": "A", "text": "Only CSV parsing" },
+        { "id": "B", "text": "OCR" },
+        { "id": "C", "text": "A SQL join" },
+        { "id": "D", "text": "NumPy broadcasting" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "Scanned pages contain images rather than embedded text, so OCR is needed to recognize characters."
+    },
+    {
+      "id": "pyde_048",
+      "section_id": "packages_l3",
+      "topic": "Snowpark",
+      "difficulty": "medium",
+      "prompt": "Where should large Snowpark DataFrame transformations ideally execute?",
+      "options": [
+        { "id": "A", "text": "Only on the local laptop" },
+        { "id": "B", "text": "In Snowflake where computation can be pushed down" },
+        { "id": "C", "text": "Inside a browser" },
+        { "id": "D", "text": "In a Python list after collecting everything" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "Snowpark is designed to express operations that execute in Snowflake; collecting large results locally can be costly."
+    },
+    {
+      "id": "pyde_049",
+      "section_id": "packages_l3",
+      "topic": "Code Optimization",
+      "difficulty": "easy",
+      "prompt": "What should generally happen before optimizing a slow Python program?",
+      "options": [
+        { "id": "A", "text": "Rewrite everything in C" },
+        { "id": "B", "text": "Profile or measure to identify bottlenecks" },
+        { "id": "C", "text": "Add more threads everywhere" },
+        { "id": "D", "text": "Increase code length" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "Measurement identifies the actual bottleneck and avoids premature optimization."
+    },
+    {
+      "id": "pyde_050",
+      "section_id": "packages_l3",
+      "topic": "JSON & Python API",
+      "difficulty": "easy",
+      "prompt": "Which function parses a JSON string into Python objects?",
+      "options": [
+        { "id": "A", "text": "json.dumps" },
+        { "id": "B", "text": "json.loads" },
+        { "id": "C", "text": "json.encode" },
+        { "id": "D", "text": "json.parse_file_only" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "json.loads loads JSON text into Python values; json.dumps serializes Python values to JSON text."
+    },
+    {
+      "id": "pyde_051",
+      "section_id": "packages_l3",
+      "topic": "Decorators",
+      "difficulty": "medium",
+      "prompt": "What does functools.wraps help preserve in a decorator?",
+      "options": [
+        { "id": "A", "text": "Database indexes" },
+        { "id": "B", "text": "Wrapped function metadata such as name and docstring" },
+        { "id": "C", "text": "Thread safety automatically" },
+        { "id": "D", "text": "Return type enforcement" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "wraps copies useful metadata from the wrapped function to the wrapper."
+    },
+    {
+      "id": "pyde_052",
+      "section_id": "packages_l3",
+      "topic": "Building & Developing APIs with Python",
+      "difficulty": "easy",
+      "prompt": "Which HTTP method is conventionally used to retrieve a resource without changing it?",
+      "options": [
+        { "id": "A", "text": "GET" },
+        { "id": "B", "text": "POST" },
+        { "id": "C", "text": "DELETE" },
+        { "id": "D", "text": "PATCH" }
+      ],
+      "correct_option_ids": ["A"],
+      "explanation": "GET is intended to retrieve a representation of a resource and should be safe and idempotent by HTTP semantics."
+    },
+    {
+      "id": "pyde_053",
+      "section_id": "frameworks_concurrency_l3",
+      "topic": "Synchronous + Asynchronous - FastAPI, REST API",
+      "difficulty": "medium",
+      "prompt": "What does await do inside an async function?",
+      "options": [
+        { "id": "A", "text": "Starts a new operating-system process" },
+        { "id": "B", "text": "Suspends the coroutine until an awaitable completes" },
+        { "id": "C", "text": "Makes CPU code parallel automatically" },
+        { "id": "D", "text": "Disables the event loop" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "await yields control while an awaitable is pending, allowing the event loop to schedule other work."
+    },
+    {
+      "id": "pyde_054",
+      "section_id": "frameworks_concurrency_l3",
+      "topic": "GIL",
+      "difficulty": "medium",
+      "prompt": "Which workload is commonly a better fit for Python threads in standard GIL-enabled CPython?",
+      "options": [
+        { "id": "A", "text": "Pure Python CPU-heavy calculations" },
+        { "id": "B", "text": "I/O-bound tasks waiting on network or files" },
+        { "id": "C", "text": "A single large matrix multiplication in pure Python" },
+        { "id": "D", "text": "No workload" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "Threads can overlap I/O waits even though the GIL limits simultaneous execution of Python bytecode in a process."
+    },
+    {
+      "id": "pyde_055",
+      "section_id": "frameworks_concurrency_l3",
+      "topic": "Multiprocessing",
+      "difficulty": "medium",
+      "prompt": "Why can multiprocessing speed up CPU-bound Python work?",
+      "options": [
+        { "id": "A", "text": "All processes share one Python interpreter lock" },
+        { "id": "B", "text": "Separate processes can execute on multiple CPU cores" },
+        { "id": "C", "text": "It removes serialization costs" },
+        { "id": "D", "text": "It guarantees linear speedup" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "Separate processes have separate interpreters and can run in parallel across cores, subject to overhead and workload characteristics."
+    },
+    {
+      "id": "pyde_056",
+      "section_id": "frameworks_concurrency_l3",
+      "topic": "Asynchrony",
+      "difficulty": "medium",
+      "prompt": "What does calling an async def function normally return before it is awaited or scheduled?",
+      "options": [
+        { "id": "A", "text": "Its final result immediately" },
+        { "id": "B", "text": "A coroutine object" },
+        { "id": "C", "text": "A new process" },
+        { "id": "D", "text": "A thread" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "Calling an async function creates a coroutine object; it must be awaited or scheduled to run."
+    },
+    {
+      "id": "pyde_057",
+      "section_id": "frameworks_concurrency_l3",
+      "topic": "Threading",
+      "difficulty": "medium",
+      "prompt": "What is a race condition?",
+      "options": [
+        { "id": "A", "text": "A syntax error in a loop" },
+        { "id": "B", "text": "A result that depends on uncontrolled timing of concurrent operations" },
+        { "id": "C", "text": "A queue that is always empty" },
+        { "id": "D", "text": "A Python import failure" }
+      ],
+      "correct_option_ids": ["B"],
+      "explanation": "Concurrent access to shared state without appropriate coordination can make results timing-dependent."
+    }
+  ],
+  "mastery_rules": {
+    "not_started": "No attempts yet",
+    "learning": "Accuracy below 70% or fewer than 5 attempts",
+    "practicing": "Accuracy at least 70% but below 85%",
+    "familiar": "Accuracy at least 85% over at least 5 attempts",
+    "strong": "Accuracy at least 90% over at least 10 attempts and no recent repeated mistakes"
+  }
+}
