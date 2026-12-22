@@ -26,7 +26,7 @@ function loadProgress() {
   }
 }
 
-const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbwThFo0Gb9X6eugk0895R0X7OyqtU0DxD0iZ1CbycQbsWZgKT6sg-hSqdSwRp6qp91TFw/exec";
+const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbwCpTq03xVPT6GQZkGmCwe_wV-i8FmPXsSeIEVIy4qnqSBesiIuTztO-unu_nf6f5ObUg/exec";
 
 async function hashPassword(userId, password) {
   const normalized = `${userId.trim().toLowerCase()}:${password}`;
