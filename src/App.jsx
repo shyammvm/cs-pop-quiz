@@ -1,8 +1,9 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import dataset from "./data/learningDataset.json";
 
 const STORAGE_KEY = "pyde_prep_progress_v1";
 const THEME_KEY = "pyde_prep_theme_v1";
+const SYNC_KEY = "cs_pop_quiz_sync_v1";
 
 const DEFAULT_PROGRESS = {
   // questionId -> { attempts, correct, lastWrong, totalTimeMs }
@@ -11,6 +12,8 @@ const DEFAULT_PROGRESS = {
   reviewedConcepts: {},
   // questionId -> boolean
   flagged: {},
+  // [{ id, date, title, correct, total, pct, durationSec }]
+  sessions: [],
 };
 
 function loadProgress() {
@@ -20,6 +23,16 @@ function loadProgress() {
     return { ...DEFAULT_PROGRESS, ...JSON.parse(raw) };
   } catch {
     return DEFAULT_PROGRESS;
+  }
+}
+
+function loadSyncConfig() {
+  try {
+    const raw = localStorage.getItem(SYNC_KEY);
+    if (!raw) return { url: "", token: "", userId: "default", lastSyncedAt: null };
+    return { url: "", token: "", userId: "default", lastSyncedAt: null, ...JSON.parse(raw) };
+  } catch {
+    return { url: "", token: "", userId: "default", lastSyncedAt: null };
   }
 }
 
@@ -54,6 +67,16 @@ export default function App() {
   const [tab, setTab] = useState("learn"); // "learn" | "quiz"
   const [progress, setProgress] = useState(loadProgress);
 
+  // Sync state
+  const [syncConfig, setSyncConfig] = useState(loadSyncConfig);
+  const [showSyncModal, setShowSyncModal] = useState(false);
+  const [draftUrl, setDraftUrl] = useState(syncConfig.url);
+  const [draftToken, setDraftToken] = useState(syncConfig.token);
+  const [draftUserId, setDraftUserId] = useState(syncConfig.userId || "default");
+  const [syncStatus, setSyncStatus] = useState("idle"); // "idle" | "syncing" | "ok" | "error"
+  const [syncMessage, setSyncMessage] = useState("");
+  const hasPulledOnMount = useRef(false);
+
   // Learn state
   const [levelFilter, setLevelFilter] = useState("ALL");
   const [search, setSearch] = useState("");
@@ -61,7 +84,7 @@ export default function App() {
   const [activeConcept, setActiveConcept] = useState(null);
 
   // Quiz state
-  const [quizSession, setQuizSession] = useState(null); // { title, questions, idx, selectedId, results: [], startTime, qStartTime }
+  const [quizSession, setQuizSession] = useState(null); // { title, questions, idx, selectedId, results: [], startTime, qStartTime, recorded }
   const [difficultyFilter, setDifficultyFilter] = useState("ALL");
 
   useEffect(() => {
@@ -72,6 +95,67 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   }, [progress]);
+
+  useEffect(() => {
+    localStorage.setItem(SYNC_KEY, JSON.stringify(syncConfig));
+  }, [syncConfig]);
+
+  const pushToSheet = useCallback(async (nextProgress, sessionEntry = null, cfg = syncConfig) => {
+    if (!cfg.url) return;
+    setSyncStatus("syncing");
+    setSyncMessage("");
+    try {
+      const res = await fetch(cfg.url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          token: cfg.token || "",
+          userId: cfg.userId || "default",
+          progress: nextProgress,
+          session: sessionEntry,
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "Sync failed");
+      const nowIso = new Date().toISOString();
+      setSyncConfig((prev) => ({ ...prev, lastSyncedAt: nowIso }));
+      setSyncStatus("ok");
+      setSyncMessage("Saved to Google Sheet");
+    } catch (err) {
+      setSyncStatus("error");
+      setSyncMessage(err.message || "Could not reach Google Sheet");
+    }
+  }, [syncConfig]);
+
+  const pullFromSheet = useCallback(async (cfg = syncConfig) => {
+    if (!cfg.url) return;
+    setSyncStatus("syncing");
+    setSyncMessage("");
+    try {
+      const sep = cfg.url.includes("?") ? "&" : "?";
+      const url = `${cfg.url}${sep}token=${encodeURIComponent(cfg.token || "")}&userId=${encodeURIComponent(cfg.userId || "default")}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "Failed to load from sheet");
+      if (data.progress) {
+        setProgress({ ...DEFAULT_PROGRESS, ...data.progress });
+      }
+      const nowIso = new Date().toISOString();
+      setSyncConfig((prev) => ({ ...prev, lastSyncedAt: nowIso }));
+      setSyncStatus("ok");
+      setSyncMessage(data.progress ? "Loaded from Google Sheet" : "Connected (sheet is empty yet)");
+    } catch (err) {
+      setSyncStatus("error");
+      setSyncMessage(err.message || "Could not reach Google Sheet");
+    }
+  }, [syncConfig]);
+
+  useEffect(() => {
+    if (!hasPulledOnMount.current && syncConfig.url) {
+      hasPulledOnMount.current = true;
+      pullFromSheet(syncConfig);
+    }
+  }, [syncConfig, pullFromSheet]);
 
   const conceptsByTopic = useMemo(() => {
     const map = {};
@@ -159,9 +243,39 @@ export default function App() {
 
   const handleNextQuestion = () => {
     if (!quizSession) return;
+    const nextIdx = quizSession.idx + 1;
+    const isFinished = nextIdx >= quizSession.questions.length;
+
+    if (isFinished) {
+      const total = quizSession.results.length;
+      const correctCount = quizSession.results.filter((r) => r.isCorrect).length;
+      const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      const durationSec = Math.max(1, Math.round((Date.now() - quizSession.startTime) / 1000));
+      const sessionEntry = {
+        id: `${Date.now()}`,
+        date: new Date().toISOString(),
+        title: quizSession.title,
+        correct: correctCount,
+        total,
+        pct,
+        durationSec,
+      };
+
+      setProgress((prev) => {
+        const nextProgress = {
+          ...prev,
+          sessions: [sessionEntry, ...(prev.sessions || [])].slice(0, 50),
+        };
+        if (syncConfig.url) {
+          pushToSheet(nextProgress, sessionEntry);
+        }
+        return nextProgress;
+      });
+    }
+
     setQuizSession((prev) => ({
       ...prev,
-      idx: prev.idx + 1,
+      idx: nextIdx,
       selectedId: null,
       qStartTime: Date.now(),
     }));
@@ -189,6 +303,54 @@ export default function App() {
 
   const resetProgress = () => {
     setProgress(DEFAULT_PROGRESS);
+    if (syncConfig.url) {
+      pushToSheet(DEFAULT_PROGRESS);
+    }
+  };
+
+  const handleSaveSync = async () => {
+    const nextCfg = {
+      ...syncConfig,
+      url: draftUrl.trim(),
+      token: draftToken.trim(),
+      userId: draftUserId.trim() || "default",
+    };
+    setSyncConfig(nextCfg);
+    if (nextCfg.url) {
+      await pullFromSheet(nextCfg);
+    } else {
+      setSyncStatus("idle");
+      setSyncMessage("Sync disconnected");
+    }
+  };
+
+  const handleExportJson = () => {
+    const blob = new Blob([JSON.stringify(progress, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `cs-pop-quiz-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportJson = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        const merged = { ...DEFAULT_PROGRESS, ...parsed };
+        setProgress(merged);
+        setSyncStatus("ok");
+        setSyncMessage("Imported progress file");
+      } catch {
+        setSyncStatus("error");
+        setSyncMessage("Invalid JSON file");
+      }
+    };
+    reader.readAsText(file);
   };
 
   const filteredSections = useMemo(() => {
@@ -710,6 +872,24 @@ export default function App() {
             </button>
             <button
               className="icon-btn"
+              title="Sync & History"
+              aria-label="Sync and History"
+              onClick={() => {
+                setDraftUrl(syncConfig.url);
+                setDraftToken(syncConfig.token);
+                setDraftUserId(syncConfig.userId || "default");
+                setSyncMessage("");
+                setShowSyncModal(true);
+              }}
+              style={{
+                borderColor: syncConfig.url ? "var(--accent)" : "var(--border)",
+                color: syncConfig.url ? "var(--accent-text)" : "var(--text-muted)",
+              }}
+            >
+              ⇄
+            </button>
+            <button
+              className="icon-btn"
               title="Toggle light/dark theme"
               aria-label="Toggle light/dark theme"
               onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
@@ -762,7 +942,131 @@ export default function App() {
           </div>
         )}
       </main>
+
+      {showSyncModal && (
+        <div className="modal-backdrop" onClick={() => setShowSyncModal(false)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+              <h2 style={{ margin: 0, fontSize: 18 }}>Google Sheets Sync & History</h2>
+              <button
+                className="icon-btn"
+                style={{ minWidth: 32, minHeight: 32 }}
+                onClick={() => setShowSyncModal(false)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <label className="field-label">Profile / Username</label>
+            <input
+              type="text"
+              className="field-input"
+              placeholder="e.g. shyam"
+              value={draftUserId}
+              onChange={(e) => setDraftUserId(e.target.value)}
+            />
+
+            <label className="field-label">Apps Script Web App URL</label>
+            <input
+              type="url"
+              className="field-input"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              value={draftUrl}
+              onChange={(e) => setDraftUrl(e.target.value)}
+            />
+
+            <label className="field-label">Secret Passcode (matches SECRET_TOKEN)</label>
+            <input
+              type="password"
+              className="field-input"
+              placeholder="Optional passcode"
+              value={draftToken}
+              onChange={(e) => setDraftToken(e.target.value)}
+            />
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+              <button
+                className="btn-primary"
+                style={{ minHeight: 38, padding: "0 14px", fontSize: 13 }}
+                disabled={syncStatus === "syncing"}
+                onClick={handleSaveSync}
+              >
+                {syncStatus === "syncing" ? "Syncing..." : "Save & Pull"}
+              </button>
+              {syncConfig.url && (
+                <button
+                  className="btn-secondary"
+                  style={{ minHeight: 38, padding: "0 14px", fontSize: 13 }}
+                  disabled={syncStatus === "syncing"}
+                  onClick={() => pushToSheet(progress)}
+                >
+                  Push Local Now
+                </button>
+              )}
+            </div>
+
+            {syncMessage && (
+              <div
+                style={{
+                  fontSize: 13,
+                  padding: "8px 12px",
+                  borderRadius: 8,
+                  marginBottom: 14,
+                  background: syncStatus === "error" ? "var(--err-bg)" : "var(--ok-bg)",
+                  color: syncStatus === "error" ? "var(--err)" : "var(--ok)",
+                }}
+              >
+                {syncMessage}
+              </div>
+            )}
+
+            <div style={{ borderTop: "1px solid var(--border)", paddingTop: 14, marginTop: 6 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>Recent Quiz Sessions</div>
+              {(progress.sessions || []).length === 0 ? (
+                <div style={{ fontSize: 13, color: "var(--text-soft)" }}>No completed quizzes yet.</div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 160, overflowY: "auto" }}>
+                  {(progress.sessions || []).slice(0, 10).map((s) => (
+                    <div
+                      key={s.id}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        fontSize: 13,
+                        padding: "6px 10px",
+                        borderRadius: 8,
+                        background: "var(--surface-subtle)",
+                      }}
+                    >
+                      <span>{s.title}</span>
+                      <span style={{ fontWeight: 600 }}>
+                        {s.correct}/{s.total} ({s.pct}%)
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div style={{ borderTop: "1px solid var(--border)", paddingTop: 14, marginTop: 14, display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button
+                className="btn-secondary"
+                style={{ minHeight: 34, padding: "0 12px", fontSize: 12 }}
+                onClick={handleExportJson}
+              >
+                Export JSON
+              </button>
+              <label
+                className="btn-secondary"
+                style={{ minHeight: 34, padding: "0 12px", fontSize: 12, cursor: "pointer" }}
+              >
+                Import JSON
+                <input type="file" accept="application/json" onChange={handleImportJson} style={{ display: "none" }} />
+              </label>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-
