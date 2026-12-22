@@ -29,14 +29,10 @@ function loadProgress() {
 const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbwThFo0Gb9X6eugk0895R0X7OyqtU0DxD0iZ1CbycQbsWZgKT6sg-hSqdSwRp6qp91TFw/exec";
 
 function loadSyncConfig() {
-  const defaults = { url: DEFAULT_SYNC_URL, token: "", userId: "", lastSyncedAt: null };
+  const defaults = { url: DEFAULT_SYNC_URL, password: "", userId: "", lastSyncedAt: null };
   try {
-    const params = new URLSearchParams(window.location.search);
     const raw = localStorage.getItem(SYNC_KEY);
-    const saved = raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
-    if (params.get("token")) saved.token = params.get("token");
-    if (params.get("user")) saved.userId = params.get("user");
-    return saved;
+    return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
   } catch {
     return defaults;
   }
@@ -77,8 +73,8 @@ export default function App() {
   const [syncConfig, setSyncConfig] = useState(loadSyncConfig);
   const [showSyncModal, setShowSyncModal] = useState(false);
   const [draftUrl, setDraftUrl] = useState(syncConfig.url);
-  const [draftToken, setDraftToken] = useState(syncConfig.token);
-  const [draftUserId, setDraftUserId] = useState(syncConfig.userId || "default");
+  const [draftPassword, setDraftPassword] = useState(syncConfig.password);
+  const [draftUserId, setDraftUserId] = useState(syncConfig.userId || "");
   const [syncStatus, setSyncStatus] = useState("idle"); // "idle" | "syncing" | "ok" | "error"
   const [syncMessage, setSyncMessage] = useState("");
   const hasPulledOnMount = useRef(false);
@@ -107,7 +103,7 @@ export default function App() {
   }, [syncConfig]);
 
   const pushToSheet = useCallback(async (nextProgress, sessionEntry = null, cfg = syncConfig) => {
-    if (!cfg.url) return;
+    if (!cfg.url || !cfg.userId || !cfg.password) return;
     setSyncStatus("syncing");
     setSyncMessage("");
     try {
@@ -115,8 +111,8 @@ export default function App() {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
-          token: cfg.token || "",
-          userId: cfg.userId || "default",
+          userId: cfg.userId,
+          password: cfg.password,
           progress: nextProgress,
           session: sessionEntry,
         }),
@@ -134,30 +130,34 @@ export default function App() {
   }, [syncConfig]);
 
   const pullFromSheet = useCallback(async (cfg = syncConfig) => {
-    if (!cfg.url) return;
+    if (!cfg.url || !cfg.userId || !cfg.password) return;
     setSyncStatus("syncing");
     setSyncMessage("");
     try {
       const sep = cfg.url.includes("?") ? "&" : "?";
-      const url = `${cfg.url}${sep}token=${encodeURIComponent(cfg.token || "")}&userId=${encodeURIComponent(cfg.userId || "default")}`;
+      const url = `${cfg.url}${sep}userId=${encodeURIComponent(cfg.userId)}&password=${encodeURIComponent(cfg.password)}`;
       const res = await fetch(url);
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || "Failed to load from sheet");
       if (data.progress) {
         setProgress({ ...DEFAULT_PROGRESS, ...data.progress });
+      } else if (data.isNew) {
+        await pushToSheet(progress, null, cfg);
+        setSyncMessage("New profile created & synced");
+        return;
       }
       const nowIso = new Date().toISOString();
       setSyncConfig((prev) => ({ ...prev, lastSyncedAt: nowIso }));
       setSyncStatus("ok");
-      setSyncMessage(data.progress ? "Loaded from Google Sheet" : "Connected (sheet is empty yet)");
+      setSyncMessage(data.progress ? "Synced with your account" : "Connected");
     } catch (err) {
       setSyncStatus("error");
       setSyncMessage(err.message || "Could not reach Google Sheet");
     }
-  }, [syncConfig]);
+  }, [syncConfig, progress, pushToSheet]);
 
   useEffect(() => {
-    if (!hasPulledOnMount.current && syncConfig.url && syncConfig.userId) {
+    if (!hasPulledOnMount.current && syncConfig.url && syncConfig.userId && syncConfig.password) {
       hasPulledOnMount.current = true;
       pullFromSheet(syncConfig);
     }
@@ -272,7 +272,7 @@ export default function App() {
           ...prev,
           sessions: [sessionEntry, ...(prev.sessions || [])].slice(0, 50),
         };
-        if (syncConfig.url && syncConfig.userId) {
+        if (syncConfig.url && syncConfig.userId && syncConfig.password) {
           pushToSheet(nextProgress, sessionEntry);
         }
         return nextProgress;
@@ -309,26 +309,27 @@ export default function App() {
 
   const resetProgress = () => {
     setProgress(DEFAULT_PROGRESS);
-    if (syncConfig.url && syncConfig.userId) {
+    if (syncConfig.url && syncConfig.userId && syncConfig.password) {
       pushToSheet(DEFAULT_PROGRESS);
     }
   };
 
   const handleSaveSync = async () => {
     const cleanUser = draftUserId.trim();
+    const cleanPass = draftPassword;
+    if (!cleanUser || !cleanPass) {
+      setSyncStatus("error");
+      setSyncMessage("Enter both a username and password");
+      return;
+    }
     const nextCfg = {
       ...syncConfig,
       url: draftUrl.trim() || DEFAULT_SYNC_URL,
-      token: draftToken.trim(),
+      password: cleanPass,
       userId: cleanUser,
     };
     setSyncConfig(nextCfg);
-    if (nextCfg.url && cleanUser) {
-      await pullFromSheet(nextCfg);
-    } else {
-      setSyncStatus("idle");
-      setSyncMessage("Enter your name to enable cloud sync");
-    }
+    await pullFromSheet(nextCfg);
   };
 
   const handleExportJson = () => {
@@ -883,14 +884,14 @@ export default function App() {
               aria-label="Sync and History"
               onClick={() => {
                 setDraftUrl(syncConfig.url);
-                setDraftToken(syncConfig.token);
-                setDraftUserId(syncConfig.userId || "default");
+                setDraftPassword(syncConfig.password);
+                setDraftUserId(syncConfig.userId || "");
                 setSyncMessage("");
                 setShowSyncModal(true);
               }}
               style={{
-                borderColor: syncConfig.url && syncConfig.userId ? "var(--accent)" : "var(--border)",
-                color: syncConfig.url && syncConfig.userId ? "var(--accent-text)" : "var(--text-muted)",
+                borderColor: syncConfig.url && syncConfig.userId && syncConfig.password ? "var(--accent)" : "var(--border)",
+                color: syncConfig.url && syncConfig.userId && syncConfig.password ? "var(--accent-text)" : "var(--text-muted)",
               }}
             >
               ⇄
@@ -964,7 +965,7 @@ export default function App() {
               </button>
             </div>
 
-            <label className="field-label">Your Name (to sync progress across devices)</label>
+            <label className="field-label">Username</label>
             <input
               type="text"
               className="field-input"
@@ -973,9 +974,18 @@ export default function App() {
               onChange={(e) => setDraftUserId(e.target.value)}
             />
 
+            <label className="field-label">Password</label>
+            <input
+              type="password"
+              className="field-input"
+              placeholder="Choose or enter your password"
+              value={draftPassword}
+              onChange={(e) => setDraftPassword(e.target.value)}
+            />
+
             <details style={{ marginBottom: 12 }}>
               <summary style={{ fontSize: 12, color: "var(--text-soft)", cursor: "pointer", userSelect: "none" }}>
-                Advanced (custom Sheet URL / passcode)
+                Advanced (custom Sheet URL)
               </summary>
               <div style={{ paddingTop: 10 }}>
                 <label className="field-label">Apps Script Web App URL</label>
@@ -985,15 +995,6 @@ export default function App() {
                   placeholder="https://script.google.com/macros/s/.../exec"
                   value={draftUrl}
                   onChange={(e) => setDraftUrl(e.target.value)}
-                />
-
-                <label className="field-label">Passcode (optional)</label>
-                <input
-                  type="password"
-                  className="field-input"
-                  placeholder="Leave blank if none"
-                  value={draftToken}
-                  onChange={(e) => setDraftToken(e.target.value)}
                 />
               </div>
             </details>
@@ -1005,9 +1006,9 @@ export default function App() {
                 disabled={syncStatus === "syncing"}
                 onClick={handleSaveSync}
               >
-                {syncStatus === "syncing" ? "Syncing..." : "Save & Sync"}
+                {syncStatus === "syncing" ? "Syncing..." : "Sign In & Sync"}
               </button>
-              {syncConfig.url && syncConfig.userId && (
+              {syncConfig.url && syncConfig.userId && syncConfig.password && (
                 <button
                   className="btn-secondary"
                   style={{ minHeight: 38, padding: "0 14px", fontSize: 13 }}
