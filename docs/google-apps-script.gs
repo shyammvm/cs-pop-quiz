@@ -5,7 +5,7 @@
 //    - Who has access: Anyone
 // 3. Copy the Web App URL into CS Pop Quiz -> Sync Settings (⇄).
 
-const SECRET_TOKEN = "change-me-to-a-secret-passcode";
+const SECRET_TOKEN = "cspop-8472-k9m3";
 
 function jsonResponse(obj) {
   return ContentService
