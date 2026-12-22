@@ -685,9 +685,9 @@ export default function App() {
               setQuizSession(null);
             }}
           >
-            <span className="brand-mark">Py</span>
+            <span className="brand-mark">CS</span>
             <span>
-              <div className="brand-title">DE Python Prep</div>
+              <div className="brand-title">CS Pop Quiz</div>
               <div className="brand-sub">Learn & Quiz · {dataset.question_bank.length} Qs</div>
             </span>
           </button>
@@ -765,3 +765,4 @@ export default function App() {
     </div>
   );
 }
+
