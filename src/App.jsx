@@ -26,13 +26,15 @@ function loadProgress() {
   }
 }
 
+const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbwThFo0Gb9X6eugk0895R0X7OyqtU0DxD0iZ1CbycQbsWZgKT6sg-hSqdSwRp6qp91TFw/exec";
+
 function loadSyncConfig() {
   try {
     const raw = localStorage.getItem(SYNC_KEY);
-    if (!raw) return { url: "", token: "", userId: "default", lastSyncedAt: null };
-    return { url: "", token: "", userId: "default", lastSyncedAt: null, ...JSON.parse(raw) };
+    if (!raw) return { url: DEFAULT_SYNC_URL, token: "", userId: "default", lastSyncedAt: null };
+    return { url: DEFAULT_SYNC_URL, token: "", userId: "default", lastSyncedAt: null, ...JSON.parse(raw) };
   } catch {
-    return { url: "", token: "", userId: "default", lastSyncedAt: null };
+    return { url: DEFAULT_SYNC_URL, token: "", userId: "default", lastSyncedAt: null };
   }
 }
 
