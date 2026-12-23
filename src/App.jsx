@@ -995,7 +995,7 @@ export default function App() {
             <input
               type="text"
               className="field-input"
-              placeholder="e.g. shyam"
+              placeholder="Choose or enter a username"
               value={draftUserId}
               onChange={(e) => setDraftUserId(e.target.value)}
             />
